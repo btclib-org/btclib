@@ -27,13 +27,12 @@ name: os-windows
 # btclib_secp256k1 wheel for each interpreter, and the one path separator
 # and line ending this library never sees otherwise.
 #
-# windows-11-arm runs an x86-64 interpreter in every cell, and the requests
-# of its call below name that platform. PyPI serves no win_arm64 wheel of
-# cryptography 50.0.2, which the `test` group requires on every platform, so
-# a native arm64 interpreter builds it from source and fails in openssl-sys
-# (issue #2520). The upstream report is issue #2521. Each request spells
-# the same version the windows-latest call lists, and
-# tests/interpreters_test.py reads the two as one.
+# windows-11-arm runs each CPython cell on a native arm64 interpreter, and
+# the requests of its call below name that platform, so no cell depends on
+# the architecture uv picks for a bare version. PyPy publishes no Windows
+# build for arm64, so the PyPy cell names the x86-64 build, which runs
+# emulated. Each request spells the same version the windows-latest call
+# lists, and tests/interpreters_test.py reads the two as one.
 #
 # A workflow of its own rather than a row in os-macos.yml, which is the same
 # design that file argues for itself: one variable each, so a red cell
@@ -99,5 +98,5 @@ jobs:
       runners: '["windows-11-arm"]'
       # the one list the tests read as a single line, so it stays one
       # yamllint disable-line rule:line-length
-      python-versions: '["cpython-3.11-windows-x86_64-none", "cpython-3.12-windows-x86_64-none", "cpython-3.13-windows-x86_64-none", "cpython-3.14-windows-x86_64-none", "cpython-3.14t-windows-x86_64-none", "cpython-3.15-windows-x86_64-none", "cpython-3.15t-windows-x86_64-none", "pypy-3.11-windows-x86_64-none"]'
+      python-versions: '["cpython-3.11-windows-aarch64-none", "cpython-3.12-windows-aarch64-none", "cpython-3.13-windows-aarch64-none", "cpython-3.14-windows-aarch64-none", "cpython-3.14t-windows-aarch64-none", "cpython-3.15-windows-aarch64-none", "cpython-3.15t-windows-aarch64-none", "pypy-3.11-windows-x86_64-none"]'
       fetch-tags: true

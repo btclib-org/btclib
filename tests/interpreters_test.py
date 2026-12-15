@@ -84,10 +84,11 @@ _PYTHONS_CALLER = re.compile(
 # own being why it is not counted here
 _SWEEPS = ("os-macos.yml", "os-ubuntu.yml", "os-windows.yml")
 # a request naming the platform, as os-windows.yml's windows-11-arm call
-# passes to pin an x86-64 interpreter: `cpython-3.12-windows-x86_64-none`
-# is 3.12 and `pypy-3.11-windows-x86_64-none` is pypy3.11
+# passes to pin an interpreter's architecture:
+# `cpython-3.12-windows-aarch64-none` is 3.12 and
+# `pypy-3.11-windows-x86_64-none` is pypy3.11
 _PLATFORM_REQUEST = re.compile(
-    r"^(?P<impl>cpython|pypy)-(?P<version>[^-]+)-windows-x86_64-none$"
+    r"^(?P<impl>cpython|pypy)-(?P<version>[^-]+)-windows-(?:aarch64|x86_64)-none$"
 )
 # the merge gate, and inside it the jobs a landing waits on. Section 3
 # of the organization's standard declares a free-threading classifier
