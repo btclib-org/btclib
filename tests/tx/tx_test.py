@@ -1135,11 +1135,14 @@ def test_a_declared_input_or_output_count_is_bounded_before_allocation() -> None
         Tx.parse(version + var_int.serialize(MAX_TX_IN_COUNT))
 
 
-def test_without_check_validity_a_count_above_the_caps_is_read_then_oversize() -> None:
-    """Core decodes a count the bytes back and refuses it as oversize.
+def test_a_count_above_the_caps_is_refused_whatever_check_validity() -> None:
+    """Core refuses a count above the caps while deserializing.
 
-    `ReadCompactSize` bounds a count by MAX_SIZE only, and
-    `CheckTransaction` answers `bad-txns-oversize` afterwards.
+    `UnserializeTransaction` refuses more inputs or outputs than fit in
+    a block before reading them, in every path, as "Too many transaction
+    inputs" or "Too many transaction outputs" (bitcoin/bitcoin#36906).
+    `_parse` bounds each count by MAX_TX_IN_COUNT or MAX_TX_OUT_COUNT as
+    `assert_valid` does, whatever `check_validity` (issue #2983).
     """
     version = (2).to_bytes(4, "little")
     lock_time = bytes(4)
@@ -1158,13 +1161,10 @@ def test_without_check_validity_a_count_above_the_caps_is_read_then_oversize() -
         + one_output
         + lock_time
     )
-    with pytest.raises(BTClibValueError, match="var_int too big"):
-        Tx.parse(data)
     for parse in (Tx.parse, Tx.parse_without_witness):
-        tx = parse(data, check_validity=False)
-        assert len(tx.vin) == n_in
-        with pytest.raises(BTClibValueError, match="invalid transaction size"):
-            tx.assert_valid()
+        for check_validity in (True, False):
+            with pytest.raises(BTClibValueError, match="var_int too big"):
+                parse(data, check_validity=check_validity)
 
     n_out = MAX_TX_OUT_COUNT + 1
     data = (
@@ -1175,13 +1175,16 @@ def test_without_check_validity_a_count_above_the_caps_is_read_then_oversize() -
         + one_output * n_out
         + lock_time
     )
-    with pytest.raises(BTClibValueError, match="var_int too big"):
-        Tx.parse(data)
     for parse in (Tx.parse, Tx.parse_without_witness):
-        tx = parse(data, check_validity=False)
-        assert len(tx.vout) == n_out
-        with pytest.raises(BTClibValueError, match="invalid transaction size"):
-            tx.assert_valid()
+        for check_validity in (True, False):
+            with pytest.raises(BTClibValueError, match="var_int too big"):
+                parse(data, check_validity=check_validity)
+
+    # the caps themselves are not refused: the first input's short read
+    # answers the count at the cap
+    for parse in (Tx.parse, Tx.parse_without_witness):
+        with pytest.raises(BTClibValueError, match="not enough data for the outpoint"):
+            parse(version + var_int.serialize(MAX_TX_IN_COUNT), check_validity=False)
 
 
 def test_the_size_and_the_serialization_agree() -> None:
