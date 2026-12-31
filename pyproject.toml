@@ -25,7 +25,7 @@
 # pyproject.toml.orig at it. The ceiling is the minor after the newest
 # one uv.lock locks, uv's versioning policy putting a breaking change at
 # a minor, and this backend releasing with uv and versioned by it
-requires = ["uv_build>=0.12.0,<0.14"]
+requires = ["uv_build>=0.12.0,<0.15"]
 build-backend = "uv_build"
 
 [project]
@@ -292,7 +292,7 @@ check = [
     # This is [build-system]'s own specifier, so the environment
     # satisfies `requires` by construction and the isolated fallback --
     # which needs an index -- is never asked for
-    "uv_build>=0.12.0,<0.14",
+    "uv_build>=0.12.0,<0.15",
 ]
 # the build backend .clusterfuzzlite/build.sh installs btclib with, in the
 # fuzz container and non-isolated, so that the backend is a hashed entry of
@@ -302,7 +302,7 @@ check = [
 #
 # `bip324` because fuzz/fuzz_bip324.py imports `btclib.p2p.bip324`, which
 # needs `cryptography`
-fuzz = [{ include-group = "bip324" }, "uv_build>=0.12.0,<0.14"]
+fuzz = [{ include-group = "bip324" }, "uv_build>=0.12.0,<0.15"]
 mutation = ["cosmic-ray>=8.7.0"]
 docs = [
     { include-group = "bindings" },
